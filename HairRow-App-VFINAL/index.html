@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HairRow · Citas (VFINAL)</title>
+  <meta name="color-scheme" content="dark light">
+  <style>
+    :root{ --bg:#0b0c10; --panel:#11131a; --ink:#e8ecf1; --muted:#a8b3c1; --brand:#2bd1ff; --ok:#12d18e; --danger:#ff6b6b; --shadow:0 10px 25px rgba(0,0,0,.35); --radius:18px; }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;background:radial-gradient(1200px 900px at 80% -20%, #12202d 0%, rgba(17,19,26,0) 50%), var(--bg);color:var(--ink)}
+    header{display:flex;gap:18px;align-items:center;justify-content:space-between;padding:18px 22px;position:sticky;top:0;background:linear-gradient(180deg, rgba(11,12,16,.95), rgba(11,12,16,.75));backdrop-filter: blur(6px);z-index:10}
+    .brand{display:flex;gap:14px;align-items:center}
+    .logo-wrap{width:56px;height:56px;border-radius:14px;background:#fff;border:2px solid rgba(255,255,255,.18);display:grid;place-items:center;box-shadow: inset 0 0 22px rgba(0,0,0,.08), 0 10px 20px rgba(0,0,0,.35)}
+    .logo-wrap img{max-width:92%;max-height:92%;object-fit:contain;filter: drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+    .brand h1{margin:0;font-weight:800;letter-spacing:.4px}
+    .sub{color:var(--muted);font-size:.9rem}
+    .nav{display:flex;gap:8px}
+    .tab{padding:8px 12px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#0e1117;color:var(--ink);cursor:pointer}
+    .tab.active{border-color:var(--brand);}
+    .container{max-width:1200px;margin:20px auto 40px;padding:0 20px}
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:24px}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.00));border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .card .hd{padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.06)}
+    .card .bd{padding:16px 18px}
+    label{display:block;margin:10px 0 6px;color:var(--muted);font-size:.92rem}
+    input, select, textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:#0e1117;color:var(--ink);outline:none}
+    textarea{min-height:90px;resize:vertical}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width:640px){.row{grid-template-columns:1fr}}
+    .slots{display:grid;grid-template-columns: repeat(auto-fill, minmax(120px,1fr)); gap:10px;margin-top:10px}
+    .slot{padding:10px 12px;border:1px solid rgba(255,255,255,.35);border-radius:10px;text-align:center;cursor:pointer;background:#0e1117;color:#fff;font-weight:700}
+    .slot:hover{border-color:var(--brand)}
+    .slot[disabled]{opacity:.35;pointer-events:none;text-decoration:line-through}
+    .btn{display:inline-flex;align-items:center;gap:10px;padding:12px 16px;border:0;border-radius:14px;background:linear-gradient(180deg, #25c4ff, #1aa9ff);color:#02202b;font-weight:700;cursor:pointer}
+    .btn.secondary{background:#0e1117;border:1px solid rgba(255,255,255,.08);color:var(--ink);font-weight:600}
+    .muted{color:var(--muted)}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(43,209,255,.14);border:1px solid rgba(43,209,255,.35);color:#9feaff;font-size:.85rem}
+    footer{max-width:1200px;margin:10px auto 60px;padding:0 20px;color:var(--muted)}
+    .copyright{border-top:1px solid rgba(255,255,255,.06);padding-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+    .badge{font-size:.8rem;color:var(--muted)}
+    .success{color:var(--ok)}
+    .error{color:var(--danger)}
+    /* Modal */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px;z-index:50}
+    .modal{width:min(640px, 100%);background:#0e1117;border:1px solid rgba(255,255,255,.08);border-radius:18px;box-shadow: var(--shadow)}
+    .modal-hd{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.06)}
+    .modal-bd{padding:16px 18px;display:grid;gap:12px}
+    .modal-ft{display:flex;gap:10px;justify-content:flex-end;padding:12px 18px;border-top:1px solid rgba(255,255,255,.06)}
+    .icon-btn{background:transparent;border:1px solid rgba(255,255,255,.12);color:var(--ink);border-radius:10px;padding:6px 10px;cursor:pointer}
+    .modal-status{padding:8px 18px 16px}
+    .modal-overlay[hidden]{display:none !important;}
+    /* Admin */
+    .admin-grid{display:grid;grid-template-columns:1fr 360px;gap:16px}
+    @media (max-width:980px){.admin-grid{grid-template-columns:1fr}}
+    .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+    .cal-day{border:1px solid rgba(255,255,255,.08);border-radius:12px;min-height:96px;padding:8px;background:#0e1117;position:relative}
+    .cal-day .d{font-weight:700;color:#cfe8ff}
+    .cal-day .count{position:absolute;top:8px;right:8px;background:rgba(43,209,255,.18);border:1px solid rgba(43,209,255,.35);color:#9feaff;border-radius:999px;padding:2px 8px;font-size:.8rem}
+    .cal-day.today{outline:2px solid var(--brand)}
+    .cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .list{display:grid;gap:8px;max-height:60vh;overflow:auto}
+    .item{border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px;background:#0e1117}
+    .item .meta{font-size:.85rem;color:#a8b3c1}
+    .danger{background:linear-gradient(180deg,#ffb3b3,#ff7e7e);color:#2b0000}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo-wrap"><img id="logo" alt="Logo HairRow" src="assets/logo.png" /></div>
+      <div>
+        <h1>HairRow</h1>
+        <div class="sub">Peluquería · Córdoba</div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="tab active" data-tab="cliente">Reservas</button>
+      <button class="tab" data-tab="admin">Panel</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="tab-cliente" class="grid">
+      <section class="card" aria-labelledby="reserva-title">
+        <div class="hd">
+          <h2 id="reserva-title">Reserva tu cita</h2>
+          <div class="badge">Duración: 30 min + 5 min de margen (bloques de 35 min) · L–V 9:00–15:00 y 17:00–20:00</div>
+        </div>
+        <div class="bd">
+          <div class="row">
+            <div>
+              <label for="date">Fecha</label>
+              <input type="date" id="date" />
+            </div>
+            <div>
+              <label for="service">Servicio (informativo)</label>
+              <select id="service">
+                <option value="corte">Corte</option>
+                <option value="tinte">Tinte</option>
+                <option value="barba">Corte de barba</option>
+              </select>
+            </div>
+          </div>
+          <label>Horario disponible</label>
+          <div id="slots" class="slots" role="listbox" aria-label="Horas disponibles"></div>
+          <div class="muted" style="margin-top:8px">Elige una hora: se abrirá una ventana para introducir tus datos.</div>
+        </div>
+      </section>
+
+      <aside class="card" aria-labelledby="info-title">
+        <div class="hd"><h2 id="info-title">Información</h2></div>
+        <div class="bd">
+          <p><strong>HairRow — Peluquería unisex</strong></p>
+          <p>Calle Almeja 14, 14000 Córdoba<br><a class="pill" href="https://maps.apple.com/?q=Calle%20Almeja%2014%20C%C3%B3rdoba" target="_blank" rel="noreferrer">Abrir en mapas</a></p>
+          <p>Tel.: <a href="tel:+34600000000">+34 600 00 00 00</a><br>Email: <a href="mailto:hairrow@example.com">hairrow@example.com</a></p>
+          <p class="muted">Sustituye <code>assets/logo.png</code> por el logo real.</p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- PANEL ADMIN -->
+    <section id="tab-admin" class="card" style="display:none">
+      <div class="hd"><h2>Panel de la peluquería</h2></div>
+      <div class="bd">
+        <div id="admin-guard">
+          <div class="row">
+            <div>
+              <label for="adminPin">Contraseña</label>
+              <input id="adminPin" placeholder="••••••" type="password" />
+            </div>
+            <div style="display:flex;align-items:end"><button id="enterAdmin" class="btn">Entrar</button></div>
+          </div>
+        </div>
+
+        <div id="adminArea" style="display:none">
+          <div class="cal-head">
+            <button id="logoutAdmin" class="btn secondary">Cerrar sesión</button>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button id="prevMonth" class="btn secondary">◀</button>
+              <div id="calLabel" style="font-weight:700"></div>
+              <button id="nextMonth" class="btn secondary">▶</button>
+            </div>
+            <div class="muted">Horario: L–V 9:00–15:00 y 17:00–20:00 (35 min)</div>
+          </div>
+          <div class="admin-grid">
+            <div>
+              <div class="calendar" id="calendar"></div>
+            </div>
+            <aside>
+              <div class="card" style="margin-bottom:12px">
+                <div class="hd"><strong id="sideDate">Día</strong></div>
+                <div class="bd">
+                  <div class="list" id="dayList"></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="hd"><strong>Añadir cita</strong></div>
+                <div class="bd">
+                  <div class="row">
+                    <div><label for="a_date">Fecha</label><input type="date" id="a_date"></div>
+                    <div><label for="a_time">Hora</label><select id="a_time"></select></div>
+                  </div>
+                  <div class="row">
+                    <div><label for="a_name">Nombre</label><input id="a_name"></div>
+                    <div><label for="a_surname">Apellidos</label><input id="a_surname"></div>
+                  </div>
+                  <div class="row">
+                    <div><label for="a_phone">Teléfono</label><input id="a_phone"></div>
+                    <div><label for="a_email">Correo</label><input id="a_email"></div>
+                  </div>
+                  <div><label for="a_service">Servicio</label>
+                    <select id="a_service">
+                      <option value="corte">Corte</option>
+                      <option value="tinte">Tinte</option>
+                      <option value="barba">Corte de barba</option>
+                    </select>
+                  </div>
+                  <div><label for="a_notes">Notas</label><textarea id="a_notes"></textarea></div>
+                  <div style="margin-top:10px;display:flex;gap:8px"><button id="addBooking" class="btn">Añadir</button><button id="refreshDay" class="btn secondary">Refrescar</button></div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL RESERVA CLIENTE -->
+  <div id="modalOverlay" class="modal-overlay" hidden>
+    <div class="modal">
+      <div class="modal-hd">
+        <h3>Confirmar cita</h3>
+        <button id="modalClose" class="icon-btn" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-bd">
+        <div class="muted" id="modalWhen">Fecha y hora seleccionadas</div>
+        <div class="row">
+          <div>
+            <label for="m_name">Nombre</label>
+            <input id="m_name" placeholder="Nombre" />
+          </div>
+          <div>
+            <label for="m_surname">Apellidos</label>
+            <input id="m_surname" placeholder="Apellidos" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="m_phone">Teléfono (opcional)</label>
+            <input id="m_phone" placeholder="+34 600 000 000" />
+          </div>
+          <div>
+            <label for="m_email">Correo (opcional)</label>
+            <input id="m_email" placeholder="tucorreo@ejemplo.com" />
+          </div>
+        </div>
+        <div>
+          <label for="m_service">Servicio</label>
+          <select id="m_service">
+            <option value="">Selecciona un servicio…</option>
+            <option value="corte">Corte</option>
+            <option value="tinte">Tinte</option>
+            <option value="barba">Corte de barba</option>
+          </select>
+        </div>
+        <div>
+          <label for="m_notes">Notas (opcional)</label>
+          <textarea id="m_notes" placeholder="Ej.: flequillo, degradado…"></textarea>
+        </div>
+      </div>
+      <div class="modal-ft">
+        <button id="modalConfirm" class="btn">Confirmar cita</button>
+        <button id="modalCancel" class="btn secondary">Cancelar</button>
+      </div>
+      <div class="modal-status muted" id="modalStatus"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="copyright">
+      <span>© <span id="year"></span> HairRow</span>
+      <span class="muted">Hecho con ♥ en Córdoba</span>
+    </div>
+  </footer>
+
+  <script>
+    // ===== Configuración =====
+    const SLOT_MINUTES = 35; // 30 + 5
+    const OPENING = { weekday:{ morning:{ start:'09:00', end:'15:00'}, evening:{ start:'17:00', end:'20:00'} } };
+    const ADMIN_PASSWORD = 'Prueba';
+
+    // ===== Utiles tiempo =====
+    const pad = n => String(n).padStart(2,'0');
+    const toDateInputValue = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    const parseHHMM = str => { const [h,m] = str.split(':').map(Number); return {h,m}; };
+    const addMinutes = (date, minutes) => new Date(date.getTime() + minutes*60000);
+    const toLocaleES = d => new Intl.DateTimeFormat('es-ES',{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(d);
+    function rangeSlots(baseDate, startHHMM, endHHMM){
+      const start = new Date(baseDate), end = new Date(baseDate);
+      const s = parseHHMM(startHHMM), e = parseHHMM(endHHMM);
+      start.setHours(s.h, s.m, 0, 0); end.setHours(e.h, e.m, 0, 0);
+      const out = [];
+      for (let t = new Date(start); addMinutes(t, SLOT_MINUTES) <= end; t = addMinutes(t, SLOT_MINUTES)) out.push(new Date(t));
+      return out;
+    }
+    const isWeekend = d => [0,6].includes(d.getDay());
+    const sameDate = (a,b) => a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+    const equalMinute = (a,b) => { const A=new Date(a), B=new Date(b); return sameDate(A,B) && A.getHours()===B.getHours() && A.getMinutes()===B.getMinutes(); };
+
+    // ===== Persistencia (local demo) =====
+    const KEY = 'hairrow_bookings_vfinal';
+    const loadBookings = () => { try { return JSON.parse(localStorage.getItem(KEY)||'[]'); } catch { return []; } };
+    const saveBookings = list => localStorage.setItem(KEY, JSON.stringify(list));
+    function broadcastChange(){ localStorage.setItem('hairrow_ping', Date.now()); }
+    window.addEventListener('storage', (e)=>{ if(e.key===KEY || e.key==='hairrow_ping'){ renderSlots(); if(localStorage.getItem('hairrow_admin_auth')==='1'){ renderDayList(); buildCalendar(); fillAdminTimes(); } } });
+
+    // ===== Estado UI =====
+    let selectedDate = null; let selectedSlotISO = null;
+    const $date = document.getElementById('date');
+    const $serviceTop = document.getElementById('service');
+    const $slots = document.getElementById('slots');
+    const $year = document.getElementById('year'); $year.textContent=new Date().getFullYear();
+
+    // ===== Modal =====
+    const $modalOverlay=document.getElementById('modalOverlay');
+    const $modalClose=document.getElementById('modalClose');
+    const $modalCancel=document.getElementById('modalCancel');
+    const $modalConfirm=document.getElementById('modalConfirm');
+    const $modalWhen=document.getElementById('modalWhen');
+    const $mName=document.getElementById('m_name');
+    const $mSurname=document.getElementById('m_surname');
+    const $mPhone=document.getElementById('m_phone');
+    const $mEmail=document.getElementById('m_email');
+    const $mService=document.getElementById('m_service');
+    const $mNotes=document.getElementById('m_notes');
+    const $modalStatus=document.getElementById('modalStatus');
+
+    function openModal(dateObj){
+      $modalWhen.textContent=`Cita: ${toLocaleES(dateObj)}`;
+      $mName.value=''; $mSurname.value=''; $mPhone.value=''; $mEmail.value=''; $mService.value=$serviceTop.value||''; $mNotes.value=''; $modalStatus.textContent='';
+      $modalOverlay.hidden=false;
+    }
+    function closeModal(){ $modalOverlay.hidden=true; }
+    $modalClose.addEventListener('click', closeModal);
+    $modalCancel.addEventListener('click', closeModal);
+    $modalOverlay.addEventListener('click', (e)=>{ if(e.target===$modalOverlay) closeModal(); });
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && !$modalOverlay.hidden) closeModal(); });
+
+    // ===== Cliente: render de horas =====
+    function renderSlots(){
+      $slots.innerHTML='';
+      if(!selectedDate){ return; }
+      if(isWeekend(selectedDate)){ $slots.innerHTML='<div class="muted">No hay citas en fines de semana.</div>'; return; }
+      const slots=[...rangeSlots(selectedDate, OPENING.weekday.morning.start, OPENING.weekday.morning.end), ...rangeSlots(selectedDate, OPENING.weekday.evening.start, OPENING.weekday.evening.end)];
+      const now=new Date(); const bookings=loadBookings();
+      for(const t of slots){
+        const iso=t.toISOString(); const hh=pad(t.getHours()); const mm=pad(t.getMinutes());
+        const btn=document.createElement('button'); btn.type='button'; btn.className='slot'; btn.textContent=`${hh}:${mm}`;
+        const reserved = bookings.some(b=> equalMinute(b.slot, t) );
+        const past = sameDate(t,now) && t.getTime()<now.getTime();
+        if(reserved||past) btn.disabled=true;
+        btn.addEventListener('click',()=>{ selectedSlotISO=iso; openModal(t); });
+        $slots.appendChild(btn);
+      }
+      if(!$slots.children.length){ $slots.innerHTML='<div class="muted">No hay huecos disponibles para este día.</div>'; }
+    }
+
+    // ===== Confirmar reserva =====
+    $modalConfirm.addEventListener('click', ()=>{
+      if(!selectedSlotISO){ $modalStatus.textContent='Selecciona una hora.'; return; }
+      const name=$mName.value.trim(), surname=$mSurname.value.trim(), phone=$mPhone.value.trim(), email=$mEmail.value.trim(), service=$mService.value, notes=$mNotes.value.trim();
+      if(!name||!surname){ $modalStatus.textContent='Nombre y apellidos son obligatorios.'; return; }
+      if(!phone && !email){ $modalStatus.textContent='Indica teléfono o correo.'; return; }
+      if(!service){ $modalStatus.textContent='Selecciona un servicio.'; return; }
+      const all=loadBookings(); if(all.some(b=> equalMinute(b.slot, new Date(selectedSlotISO)) )){ $modalStatus.textContent='Ese hueco ya está reservado.'; return; }
+      const id=generateId();
+      const booking={ id, slot:selectedSlotISO, name, surname, phone, email, service, notes };
+      all.push(booking); saveBookings(all); broadcastChange();
+      notify(booking);
+      closeModal(); renderSlots();
+    });
+
+    // ===== Notificación al reservar (WA o mail) + enlace de cancelación local =====
+    function notify(b){
+      const cancelURL = `${location.origin}${location.pathname}?cancel=${encodeURIComponent(b.id)}`;
+      const baseText = `¡Gracias por reservar en HairRow!%0A%0ACita: ${encodeURIComponent(toLocaleES(new Date(b.slot)))}%0AServicio: ${encodeURIComponent(b.service)}%0A%0APuedes cancelar aquí:%0A${encodeURIComponent(cancelURL)}`;
+      if (b.phone && /\d/.test(b.phone)){
+        const phone = b.phone.replace(/\D+/g,'');
+        window.open(`https://wa.me/${phone}?text=${baseText}`, '_blank');
+      } else if (b.email){
+        window.location.href = `mailto:${encodeURIComponent(b.email)}?subject=${encodeURIComponent('Confirmación de cita · HairRow')}&body=${baseText}`;
+      }
+    }
+
+    // ===== Cancelación por enlace (local) =====
+    (function handleCancelLink(){
+      const params = new URLSearchParams(location.search);
+      const id = params.get('cancel');
+      if(!id) return;
+      const all = loadBookings();
+      const idx = all.findIndex(b=> b.id===id);
+      if(idx>-1){
+        const removed = all.splice(idx,1)[0]; saveBookings(all); broadcastChange();
+        alert('Tu cita ha sido cancelada.');
+        history.replaceState({}, '', location.pathname);
+      }
+    })();
+
+    // ===== Admin =====
+    const $enterAdmin=document.getElementById('enterAdmin');
+    const $adminPin=document.getElementById('adminPin');
+    const $adminGuard=document.getElementById('admin-guard');
+    const $adminArea=document.getElementById('adminArea');
+    const $calendar=document.getElementById('calendar');
+    const $calLabel=document.getElementById('calLabel');
+    const $sideDate=document.getElementById('sideDate');
+    const $dayList=document.getElementById('dayList');
+    const $logoutAdmin=document.getElementById('logoutAdmin');
+    const $a_date=document.getElementById('a_date');
+    const $a_time=document.getElementById('a_time');
+    const $a_name=document.getElementById('a_name');
+    const $a_surname=document.getElementById('a_surname');
+    const $a_phone=document.getElementById('a_phone');
+    const $a_email=document.getElementById('a_email');
+    const $a_service=document.getElementById('a_service');
+    const $a_notes=document.getElementById('a_notes');
+    const $addBooking=document.getElementById('addBooking');
+    const $refreshDay=document.getElementById('refreshDay');
+
+    let calYear=(new Date()).getFullYear();
+    let calMonth=(new Date()).getMonth();
+    let focusDate=new Date();
+
+    function showAdmin(){
+      $adminGuard.style.display='none';
+      $adminArea.style.display='block';
+      buildCalendar();
+      selectDay(new Date());
+      initAdminForm();
+    }
+    function hideAdmin(){
+      $adminArea.style.display='none';
+      $adminGuard.style.display='block';
+    }
+
+    $logoutAdmin.addEventListener('click',()=>{
+      localStorage.removeItem('hairrow_admin_auth');
+      hideAdmin();
+    });
+
+    $enterAdmin.addEventListener('click',()=>{
+      if($adminPin.value.trim()===ADMIN_PASSWORD){
+        localStorage.setItem('hairrow_admin_auth','1');
+        showAdmin();
+      } else { alert('Contraseña incorrecta'); }
+    });
+
+    function buildCalendar(){
+      $calendar.innerHTML='';
+      const first=new Date(calYear,calMonth,1); const last=new Date(calYear,calMonth+1,0);
+      $calLabel.textContent=first.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+      const head=['L','M','X','J','V','S','D'];
+      for(const h of head){ const el=document.createElement('div'); el.className='muted'; el.style.textAlign='center'; el.textContent=h; $calendar.appendChild(el); }
+      const startIdx=(first.getDay()+6)%7;
+      for(let i=0;i<startIdx;i++){ const ph=document.createElement('div'); $calendar.appendChild(ph); }
+      const list=loadBookings();
+      for(let d=1; d<=last.getDate(); d++){
+        const cell=document.createElement('button'); cell.type='button'; cell.className='cal-day';
+        const dateObj=new Date(calYear,calMonth,d);
+        const count=list.filter(b=> sameDate(new Date(b.slot), dateObj)).length;
+        cell.innerHTML=`<div class="d">${d}</div>${count?`<div class="count">${count}</div>`:''}`;
+        if( sameDate(dateObj, new Date()) ) cell.classList.add('today');
+        cell.addEventListener('click',()=>selectDay(dateObj));
+        $calendar.appendChild(cell);
+      }
+    }
+
+    function selectDay(dateObj){
+      focusDate = new Date(dateObj);
+      $sideDate.textContent = toLocaleES(dateObj).replace(',', '');
+      renderDayList();
+      $a_date.value = toDateInputValue(dateObj);
+      fillAdminTimes();
+    }
+
+    function renderDayList(){
+      $dayList.innerHTML='';
+      const list = loadBookings().filter(b=> sameDate(new Date(b.slot), focusDate) ).sort((a,b)=> new Date(a.slot)-new Date(b.slot));
+      if(!list.length){ $dayList.innerHTML = '<div class="muted">Sin citas.</div>'; return; }
+      for(const b of list){
+        const t = new Date(b.slot);
+        const el = document.createElement('div');
+        el.className = 'item';
+        el.innerHTML = `<strong>${pad(t.getHours())}:${pad(t.getMinutes())}</strong> — ${b.name} ${b.surname}<div class="meta">${b.service} · ${b.phone||b.email||''}</div>`;
+        const row = document.createElement('div'); row.style.display='flex'; row.style.gap='8px'; row.style.marginTop='6px';
+        const btnView = document.createElement('button'); btnView.className='btn secondary'; btnView.textContent='Ver';
+        btnView.addEventListener('click',()=>alert(`${toLocaleES(t)}\n${b.name} ${b.surname}\n${b.phone||''} ${b.email||''}\nServicio: ${b.service}\nNotas: ${b.notes||''}`));
+        const btnDel = document.createElement('button'); btnDel.className='btn danger'; btnDel.textContent='Eliminar';
+        btnDel.addEventListener('click',()=>{ if(confirm('¿Eliminar cita?')){ const all=loadBookings(); const idx=all.findIndex(x=>x.id===b.id); if(idx>-1){ all.splice(idx,1); saveBookings(all); renderDayList(); buildCalendar(); broadcastChange(); } } });
+        row.appendChild(btnView); row.appendChild(btnDel); el.appendChild(row);
+        $dayList.appendChild(el);
+      }
+    }
+
+    function fillAdminTimes(){
+      $a_time.innerHTML='';
+      const date = new Date($a_date.value + 'T00:00:00');
+      if(isNaN(date)){ return; }
+      if(isWeekend(date)){ $a_time.innerHTML='<option>Sin horas (fin de semana)</option>'; return; }
+      const slots=[...rangeSlots(date, OPENING.weekday.morning.start, OPENING.weekday.morning.end), ...rangeSlots(date, OPENING.weekday.evening.start, OPENING.weekday.evening.end)];
+      const booked = loadBookings();
+      for(const t of slots){
+        const iso=t.toISOString(); const label=`${pad(t.getHours())}:${pad(t.getMinutes())}`;
+        if(!booked.some(b=> equalMinute(b.slot, t) )){
+          const opt=document.createElement('option'); opt.value=iso; opt.textContent=label; $a_time.appendChild(opt);
+        }
+      }
+      if(!$a_time.children.length){ const opt=document.createElement('option'); opt.textContent='Sin disponibilidad'; $a_time.appendChild(opt); }
+    }
+
+    document.getElementById('refreshDay').addEventListener('click',()=>{ renderDayList(); buildCalendar(); fillAdminTimes(); });
+    document.getElementById('a_date').addEventListener('change', fillAdminTimes);
+    document.getElementById('addBooking').addEventListener('click',()=>{
+      const iso=$a_time.value; if(!iso || iso==='Sin disponibilidad'){ alert('Selecciona una hora disponible'); return; }
+      const name=$a_name.value.trim(), surname=$a_surname.value.trim();
+      if(!name||!surname){ alert('Nombre y apellidos obligatorios'); return; }
+      const booking={ id:generateId(), slot:iso, name, surname, phone:$a_phone.value.trim(), email:$a_email.value.trim(), service:$a_service.value, notes:$a_notes.value.trim() };
+      const list=loadBookings(); if(list.some(b=> equalMinute(b.slot, new Date(iso)) )){ alert('Ese hueco ya está reservado'); return; }
+      list.push(booking); saveBookings(list); broadcastChange();
+      renderDayList(); buildCalendar();
+      $a_name.value=$a_surname.value=$a_phone.value=$a_email.value=$a_notes.value=''; fillAdminTimes();
+      alert('Cita añadida');
+    });
+
+    // ===== Helpers =====
+    const generateId = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+    // ===== Init =====
+    (function init(){
+      const today=new Date();
+      const isLab=!isWeekend(today);
+      const start=today;
+      const maxAhead=30;
+      const end=new Date(today); end.setDate(today.getDate()+maxAhead);
+      const days=[]; for(let d=new Date(start); d<=end; d.setDate(d.getDate()+1)){ if(!isWeekend(d)) days.push(new Date(d)); }
+      $date.min = toDateInputValue(days[0]); $date.max = toDateInputValue(days[days.length-1]); $date.value = toDateInputValue(days[0]);
+      selectedDate = new Date($date.value + 'T00:00:00');
+      if(localStorage.getItem('hairrow_admin_auth')==='1') showAdmin();
+      renderSlots();
+    })();
+    $date.addEventListener('change', ()=>{ selectedDate = new Date($date.value + 'T00:00:00'); selectedSlotISO=null; renderSlots(); });
+  </script>
+</body>
+</html>
